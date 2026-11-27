@@ -51,11 +51,15 @@ The application uses a local MongoDB database and does not require external data
 Ensure MongoDB Community Edition is running before starting the application.
 On Windows, check the MongoDB service using PowerShell:
 
+```
 Get-Service MongoDB
+```
 
 If MongoDB is stopped, open PowerShell as administrator and run:
 
+```
 Start-Service MongoDB
+```
 
 The application automatically creates the required collections and indexes. No manual database creation, migration, or seeding is required.
 
@@ -78,7 +82,9 @@ npm install
 
 Start the application:
 
+```
 npm start
+```
 
 Open the application in your browser:
 
@@ -92,13 +98,17 @@ To run the application in development mode, open two terminals.
 
 Backend terminal:
 
+```
 cd backend
 npm start
+```
 
 Frontend terminal:
 
+```
 cd frontend
 npm run dev
+```
 
 Access the development application at:
 
@@ -118,8 +128,10 @@ Student and course IDs are protected by unique indexes. Enrollment documents ref
 
 After modifying the Vue frontend, rebuild the application:
 
+```
 cd frontend
 npm run build
+```
 
 Restart the Express server whenever backend code is modified.
 
