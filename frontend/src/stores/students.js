@@ -1,3 +1,4 @@
+
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
@@ -10,6 +11,8 @@ export const useStudentStore = defineStore('students', () => {
   const API_URL = 'http://localhost:3000'
 
   async function request(endpoint, body) {
+    console.log('API Request:', endpoint, body)
+
     loading.value = true
     error.value = ''
     success.value = ''
@@ -40,6 +43,7 @@ export const useStudentStore = defineStore('students', () => {
 
   async function searchStudent(name) {
     student.value = null
+
     const data = await request('find-student', { name })
 
     if (data) {
@@ -59,8 +63,8 @@ export const useStudentStore = defineStore('students', () => {
     return false
   }
 
-  async function deleteStudent(name) {
-    const data = await request('delete-student', { name })
+  async function deleteStudent(id) {
+    const data = await request('delete-student', { id })
 
     if (data) {
       student.value = null

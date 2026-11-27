@@ -28,9 +28,10 @@ async function handleAdd() {
   }
 }
 
-async function handleDelete(name) {
+async function handleDelete(id, name) {
   if (confirm(`Delete student ${name}?`)) {
-    await store.deleteStudent(name)
+    console.log('Deleting student ID:', id)
+    await store.deleteStudent(id)
   }
 }
 </script>
@@ -109,7 +110,7 @@ async function handleDelete(name) {
         <td>
           <button
             :disabled="store.loading"
-            @click="handleDelete(store.student.name)"
+            @click="handleDelete(store.student.id, store.student.name)"
           >
             Delete
           </button>

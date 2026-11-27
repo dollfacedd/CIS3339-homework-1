@@ -1,103 +1,161 @@
+
+require('dotenv').config({
+    path: require('path').join(__dirname, '.env')
+});
+
 const express = require('express');
 const cors = require('cors');
-const fs = require('fs');
-const path = require('path');
+const mongoose = require('mongoose');
+const Student = require('./models/Student');
 
 const app = express();
+
 app.use(cors());
 app.use(express.json());
 
-const DATA_FILE = path.join(__dirname, 'students.json');
-
-async function loadStudents() {
-    try {
-        const data = await fs.promises.readFile(DATA_FILE, 'utf8');
-        return JSON.parse(data);
-    } catch (error) {
-        if (error.code === 'ENOENT') {
-            return [];
-        }
-        console.error('Error reading students file:', error);
-        return [];
-    }
-}
-
-async function saveStudents(students) {
-    try {
-        await fs.promises.writeFile(DATA_FILE, JSON.stringify(students, null, 2), 'utf8');
-    } catch (error) {
-        console.error('Error writing students file:', error);
-        throw error;
-    }
-}
-
-// Endpoint to search for a student by name
+// Search for a student
 app.post('/find-student', async (req, res) => {
     try {
         const { name } = req.body;
-        if (!name) {
-            return res.status(400).send({ error: 'Student name is required' });
+
+        if (typeof name !== 'string' || !name.trim()) {
+            return res.status(400).json({
+                error: 'Student name is required'
+            });
         }
 
-        const students = await loadStudents();
-        const student = students.find((item) => item.name === name);
+        const student = await Student.findOne({
+            name: name.trim()
+        });
+
         if (!student) {
-            return res.status(404).send({ error: 'Student not found' });
+            return res.status(404).json({
+                error: 'Student not found'
+            });
         }
 
-        res.send(student);
+        res.json(student);
+
     } catch (error) {
-        console.error('Error finding student:', error);
-        res.status(500).send({ error: 'Internal server error' });
+        console.error(error);
+
+        res.status(500).json({
+            error: 'Internal server error'
+        });
     }
 });
 
-// Endpoint to save a student
+// Add a student
 app.post('/add-student', async (req, res) => {
     try {
         const { name, id, phone, zip } = req.body;
-        if (!name || !id || !phone || !zip) {
-            return res.status(400).send({ error: 'All fields (name, id, phone, zip) are required' });
+
+        const student = await Student.create({
+            name,
+            id,
+            phone,
+            zip
+        });
+
+        res.status(201).json({
+            message: 'Student added successfully',
+            student
+        });
+
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).json({
+                error: 'Student ID already exists'
+            });
         }
 
-        const students = await loadStudents();
-        const newStudent = { name, id, phone, zip };
-        students.push(newStudent);
-        await saveStudents(students);
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({
+                error: 'All student fields are required and must be valid'
+            });
+        }
 
-        res.status(201).send({ message: 'Student added successfully', student: newStudent });
-    } catch (error) {
-        console.error('Error adding student:', error);
-        res.status(500).send({ error: 'Internal server error' });
+        console.error(error);
+
+        res.status(500).json({
+            error: 'Internal server error'
+        });
     }
 });
 
-// Endpoint to delete a student by name
+// Delete a student by unique ID
 app.post('/delete-student', async (req, res) => {
     try {
-        const { name } = req.body;
-        if (!name) {
-            return res.status(400).send({ error: 'Student name is required' });
+        const { id } = req.body;
+
+        if (typeof id !== 'string' || !id.trim()) {
+            return res.status(400).json({
+                error: 'Student ID is required'
+            });
         }
 
-        const students = await loadStudents();
-        const index = students.findIndex((item) => item.name === name);
-        if (index === -1) {
-            return res.status(404).send({ error: 'Student not found' });
+        const student = await Student.findOneAndDelete({
+            id: id.trim()
+        });
+
+        if (!student) {
+            return res.status(404).json({
+                error: 'Student not found'
+            });
         }
 
-        const deletedStudent = students.splice(index, 1)[0];
-        await saveStudents(students);
+        res.json({
+            message: 'Student deleted successfully',
+            student
+        });
 
-        res.send({ message: 'Student deleted successfully', student: deletedStudent });
     } catch (error) {
-        console.error('Error deleting student:', error);
-        res.status(500).send({ error: 'Internal server error' });
+        console.error(error);
+
+        res.status(500).json({
+            error: 'Internal server error'
+        });
     }
 });
 
-// Start the server
-const PORT = 3000;
-app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
+// List all students
+app.get('/students', async (req, res) => {
+    try {
+        const students = await Student.find();
+
+        res.json(students);
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            error: 'Unable to retrieve students'
+        });
+    }
 });
+
+// Connect to MongoDB and start Express
+async function startServer() {
+    try {
+        await mongoose.connect(process.env.MONGODB_URI);
+
+        console.log('Connected to MongoDB');
+
+        await Student.init();
+
+        const PORT = process.env.PORT || 3000;
+
+        app.listen(PORT, () => {
+            console.log(
+                `Server is running on http://localhost:${PORT}`
+            );
+        });
+
+    } catch (error) {
+        console.error('Startup failed:', error.message);
+        process.exit(1);
+    }
+}
+
+startServer();
+
