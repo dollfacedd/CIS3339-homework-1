@@ -1,19 +1,16 @@
 <script setup>
-import { RouterLink, RouterView } from 'vue-router'
+import { RouterView } from 'vue-router'
+import AppNavigation from './components/AppNavigation.vue'
 </script>
 
 <template>
-  <header>
-    <h1>Student Management System</h1>
+  <AppNavigation />
 
-    <nav>
-      <RouterLink to="/">Students</RouterLink> |
-      <RouterLink to="/courses">Courses</RouterLink> |
-      <RouterLink to="/enrollments">Enrollments</RouterLink>
-    </nav>
-  </header>
-
-  <main>
+  <main class="container">
     <RouterView />
   </main>
+
+  <footer class="app-footer">
+    CIS 3339 | Student Management System
+  </footer>
 </template>

@@ -4,14 +4,14 @@ import { ref } from 'vue'
 
 export const useStudentStore = defineStore('students', () => {
   const student = ref(null)
+  const students = ref([])
   const loading = ref(false)
   const error = ref('')
   const success = ref('')
 
-  const API_URL = 'http://localhost:3000'
+  const API_URL = '/api'
 
   async function request(endpoint, body) {
-    console.log('API Request:', endpoint, body)
 
     loading.value = true
     error.value = ''
@@ -72,13 +72,39 @@ export const useStudentStore = defineStore('students', () => {
     }
   }
 
+async function fetchStudents() {
+  loading.value = true
+  error.value = ''
+
+  try {
+    const response = await fetch(`${API_URL}/students`)
+    const data = await response.json()
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Unable to retrieve students')
+    }
+
+    students.value = data
+    return true
+
+  } catch (err) {
+    error.value = err.message
+    return false
+
+  } finally {
+    loading.value = false
+  }
+}
+
   return {
     student,
+    students,
     loading,
     error,
     success,
     searchStudent,
     addStudent,
-    deleteStudent
-  }
+    deleteStudent,
+    fetchStudents
+    }
 })

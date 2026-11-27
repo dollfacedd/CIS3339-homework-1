@@ -1,4 +1,5 @@
 <script setup>
+import FeedbackMessage from '../components/FeedbackMessage.vue'
 import { ref, reactive } from 'vue'
 import { useStudentStore } from '../stores/students'
 
@@ -30,7 +31,6 @@ async function handleAdd() {
 
 async function handleDelete(id, name) {
   if (confirm(`Delete student ${name}?`)) {
-    console.log('Deleting student ID:', id)
     await store.deleteStudent(id)
   }
 }
@@ -80,17 +80,16 @@ async function handleDelete(id, name) {
     </button>
   </form>
 
-  <p v-if="store.loading">Loading...</p>
-  <p v-if="store.error" style="color: red">
-    {{ store.error }}
-  </p>
-  <p v-if="store.success" style="color: green">
-    {{ store.success }}
-  </p>
+  <FeedbackMessage
+    :loading="store.loading"
+    :error="store.error"
+    :success="store.success"
+  />
 
   <h2>Result:</h2>
 
-  <table v-if="store.student" border="1">
+<div class="table-wrapper" v-if="store.student">
+  <table border="1">
     <thead>
       <tr>
         <th>Name</th>
@@ -109,6 +108,7 @@ async function handleDelete(id, name) {
         <td>{{ store.student.zip }}</td>
         <td>
           <button
+            class="danger"
             :disabled="store.loading"
             @click="handleDelete(store.student.id, store.student.name)"
           >
@@ -118,6 +118,7 @@ async function handleDelete(id, name) {
       </tr>
     </tbody>
   </table>
+  </div>
 
   <p v-else>No student selected.</p>
 </template>
